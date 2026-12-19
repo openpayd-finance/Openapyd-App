@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenPayd Financial</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brandMauve: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              800: '#5b21b6',
+            },
+            brandBlue: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: linear-gradient(135deg, #6d28d9 0%, #2563eb 100%);
+      box-shadow: 0 18px 36px -12px rgba(109, 40, 217, 0.35);
+    }
+    .circle-btn {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .circle-btn:active {
+      transform: scale(0.94);
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.35s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-900">
+
+  <!-- ==================== ÉCRAN 0 : PAGE DE CONNEXION (LOGIN) ==================== -->
+  <div id="login-screen" class="min-h-screen flex flex-col justify-center items-center px-4 py-8 bg-gradient-to-br from-white via-purple-50 to-blue-50">
+    <div id="login-card" class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8 fade-in">
+      <!-- Sélecteur de langue sur la page Login -->
+      <div class="flex justify-end mb-4">
+        <button type="button" id="login-lang-btn" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition">
+          FR
+        </button>
+      </div>
+
+      <!-- Logo & Nom de la banque -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center text-white shadow-lg mb-3">
+          <i class="fa-solid fa-building-columns text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-purple-700 to-blue-600 bg-clip-text text-transparent">
+          OpenPayd Financial
+        </h1>
+        <p id="login-subtitle" class="text-sm text-slate-500 mt-1">Accès sécurisé à votre espace client</p>
+      </div>
+
+      <!-- Formulaire de connexion -->
+      <form id="login-form" onsubmit="handleLogin(event)" novalidate class="space-y-4">
+        <!-- Rectangle : Saisir votre mail -->
+        <div>
+          <label id="label-login-email" for="login-email-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Saisir votre mail
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i class="fa-regular fa-envelope"></i>
+            </span>
+            <input
+              type="email"
+              id="login-email-input"
+              autocomplete="email"
+              placeholder="exemple@mail.com"
+              class="w-full pl-10 pr-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-100 outline-none text-sm font-medium transition"
+            />
+          </div>
+        </div>
+
+        <!-- Rectangle : Mot de passe -->
+        <div>
+          <label id="label-login-pass" for="login-pass-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Mot de passe
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <i class="fa-solid fa-lock"></i>
+            </span>
+            <input
+              type="password"
+              id="login-pass-input"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full pl-10 pr-11 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm font-medium transition"
+            />
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+              <i id="pass-eye-icon" class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Message d'erreur Login -->
+        <p id="login-error-msg" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2.5 text-center"></p>
+
+        <!-- Rectangle : Bouton Login -->
+        <button
+          type="submit"
+          id="btn-login-submit"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-800 hover:to-blue-700 text-white font-bold text-base shadow-lg shadow-purple-200 transition active:scale-[0.99]"
+        >
+          Login
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION PRINCIPALE (APRÈS LOGIN) ==================== -->
+  <div id="app-wrapper" class="hidden min-h-screen flex flex-col justify-between">
+    
+    <!-- EN-TÊTE : Nom de la banque au milieu + Cadenas, Langue, Se déconnecter -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+      <div class="max-w-lg mx-auto px-3 py-3 flex items-center justify-between gap-2">
+        <!-- Gauche : Cadenas (Compte inactif / Activation) -->
+        <button
+          type="button"
+          onclick="openInactiveAccountModal()"
+          title="Compte inactif"
+          class="w-10 h-10 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 flex items-center justify-center transition shrink-0"
+        >
+          <i class="fa-solid fa-lock text-sm"></i>
+        </button>
+
+        <!-- Milieu : Nom de la banque -->
+        <div class="text-center flex-1 min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-purple-700 to-blue-600 bg-clip-text text-transparent truncate">
+            OpenPayd Financial
+          </h1>
+          <p id="header-client-area" class="text-[11px] font-medium text-slate-400">Espace client</p>
+        </div>
+
+        <!-- Droite : Langue + Se déconnecter -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onclick="toggleLanguage()"
+            id="header-lang-btn"
+            class="px-2.5 py-2 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition"
+          >
+            FR
+          </button>
+          <button
+            type="button"
+            onclick="logoutUser()"
+            id="header-logout-btn"
+            class="px-2.5 py-2 rounded-xl text-xs font-bold bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition flex items-center gap-1"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span id="logout-btn-text" class="hidden sm:inline">Se déconnecter</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENU CENTRAL -->
+    <main class="flex-1 w-full max-w-lg mx-auto px-4 py-6">
+
+      <!-- ==================== VUE 1 : TABLEAU DE BORD ==================== -->
+      <section id="view-dashboard" class="space-y-6 fade-in">
+        
+        <!-- Rectangle central de Balance (EUR & USD) -->
+        <div class="glass-card rounded-3xl p-6 text-white relative overflow-hidden">
+          <div class="flex items-center justify-between mb-4">
+            <span id="badge-account" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm">
+              Compte
+            </span>
+            <button
+              type="button"
+              onclick="openInactiveAccountModal()"
+              id="btn-manage-card"
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-white/20 hover:bg-white/30 transition flex items-center gap-1.5"
+            >
+              <i class="fa-solid fa-sliders"></i>
+              <span id="manage-label">Gérer</span>
+            </button>
+          </div>
+
+          <div class="text-center py-3">
+            <p id="balance-title" class="text-xs uppercase tracking-widest text-purple-100 font-semibold mb-1">
+              Solde disponible
+            </p>
+            <!-- Montant en EUR -->
+            <div id="display-eur" class="text-4xl sm:text-5xl font-extrabold tracking-tight">
+              250,00 €
+            </div>
+            <!-- Équivalent en USD uniquement -->
+            <div id="display-usd" class="mt-2 inline-block px-3.5 py-1 rounded-full bg-white/15 text-sm font-semibold text-blue-100">
+              $270.00 USD
+            </div>
+          </div>
+
+          <!-- Message en bas : Compte gelé + rectangle jaune d'avertissement -->
+          <div class="mt-4 pt-3 border-t border-white/15 space-y-2.5">
+            <div class="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-200">
+              <i class="fa-solid fa-snowflake"></i>
+              <span id="status-frozen-text">Compte gelé</span>
+            </div>
+            <div class="bg-amber-400/95 text-slate-950 rounded-2xl px-4 py-2.5 text-center text-xs font-bold shadow-sm">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+              <span id="yellow-warning-text">Les retraits sont suspendus, identité non confirmée</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boutons Circulaires : Deposit, Retrait, Convertir, Support, ID -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <div class="grid grid-cols-3 gap-4 sm:gap-5 justify-items-center">
+            
+            <!-- Cercle 1 : Deposit -->
+            <button type="button" onclick="openDepositModal()" class="circle-btn flex flex-col items-center gap-2 group">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-purple-600 to-blue-600 text-white flex items-center justify-center shadow-md group-hover:shadow-lg">
+                <i class="fa-solid fa-arrow-down text-xl sm:text-2xl"></i>
+              </div>
+              <span id="btn-text-deposit" class="text-xs sm:text-sm font-bold text-slate-700">Deposit</span>
+            </button>
+
+            <!-- Cercle 2 : Retrait -->
+            <button type="button" onclick="openWithdrawModal()" class="circle-btn flex flex-col items-center gap-2 group">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center shadow-md group-hover:shadow-lg">
+                <i class="fa-solid fa-arrow-up text-xl sm:text-2xl"></i>
+              </div>
+              <span id="btn-text-withdraw" class="text-xs sm:text-sm font-bold text-slate-700">Retrait</span>
+            </button>
+
+            <!-- Cercle 3 : Convertir -->
+            <button type="button" onclick="navigateTo('inactive', 'convert')" class="circle-btn flex flex-col items-center gap-2 group">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-purple-100 text-purple-700 border-2 border-purple-200 flex items-center justify-center shadow-sm group-hover:bg-purple-200">
+                <i class="fa-solid fa-arrows-rotate text-xl sm:text-2xl"></i>
+              </div>
+              <span id="btn-text-convert" class="text-xs sm:text-sm font-bold text-slate-700">Convertir</span>
+            </button>
+
+            <!-- Cercle 4 : Support -->
+            <button type="button" onclick="navigateTo('support')" class="circle-btn flex flex-col items-center gap-2 group col-span-1">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-blue-100 text-blue-700 border-2 border-blue-200 flex items-center justify-center shadow-sm group-hover:bg-blue-200">
+                <i class="fa-solid fa-headset text-xl sm:text-2xl"></i>
+              </div>
+              <span id="btn-text-support" class="text-xs sm:text-sm font-bold text-slate-700">Support</span>
+            </button>
+
+            <!-- Cercle 5 : ID -->
+            <button type="button" onclick="navigateTo('id')" class="circle-btn flex flex-col items-center gap-2 group col-span-1">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-100 text-purple-700 border-2 border-purple-200 flex items-center justify-center shadow-sm group-hover:bg-purple-50">
+                <i class="fa-solid fa-id-card text-xl sm:text-2xl"></i>
+              </div>
+              <span id="btn-text-id" class="text-xs sm:text-sm font-bold text-slate-700">ID</span>
+            </button>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VUE 2 : FONCTION INACTIVE (CONVERTIR) ==================== -->
+      <section id="view-inactive" class="hidden fade-in">
+        <div class="bg-white rounded-3xl p-8 shadow-md border border-slate-100 text-center space-y-6">
+          <div class="w-20 h-20 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+            <i class="fa-solid fa-ban text-3xl"></i>
+          </div>
+          <div>
+            <p id="inactive-subtitle" class="text-xs font-bold uppercase tracking-wider text-purple-600 mb-1">Opération</p>
+            <h2 id="inactive-title" class="text-2xl font-extrabold text-slate-900">Fonction inactive</h2>
+            <p id="inactive-desc" class="text-sm text-slate-500 mt-2">
+              Cette fonctionnalité est actuellement désactivée sur ce compte.
+            </p>
+          </div>
+          <!-- Rectangle bas : Retour à l'accueil -->
+          <button
+            type="button"
+            onclick="navigateTo('dashboard')"
+            id="btn-back-home-inactive"
+            class="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-700 to-blue-600 text-white font-bold text-base shadow-md hover:opacity-95 transition"
+          >
+            Retour à l'accueil
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VUE 3 : SUPPORT ==================== -->
+      <section id="view-support" class="hidden fade-in">
+        <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-100 space-y-5">
+          <div class="text-center">
+            <div class="w-16 h-16 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mx-auto mb-3">
+              <i class="fa-solid fa-headset text-2xl"></i>
+            </div>
+            <h2 id="support-title" class="text-xl font-extrabold text-slate-900">Support Client</h2>
+            <p id="support-desc" class="text-xs text-slate-500 mt-1">Assistance et paramètres linguistiques</p>
+          </div>
+
+          <!-- Rectangle Langue [ EN / FR ] -->
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-globe text-purple-700 text-lg"></i>
+              <span id="support-lang-label" class="font-bold text-sm text-slate-800">Langue</span>
+            </div>
+            <div class="flex items-center bg-white rounded-xl p-1 border border-purple-200 shadow-sm">
+              <button
+                type="button"
+                onclick="setLanguage('fr')"
+                id="swap-fr-btn"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition"
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                onclick="setLanguage('en')"
+                id="swap-en-btn"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition"
+              >
+                EN
+              </button>
+            </div>
+          </div>
+
+          <!-- Rectangle Support : envoi mail vers openpayd@financial.directory -->
+          <a
+            href="mailto:openpayd@financial.directory"
+            onclick="handleSupportMailClick(event)"
+            class="block w-full p-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-md transition"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                  <i class="fa-solid fa-envelope text-lg"></i>
+                </div>
+                <div class="text-left">
+                  <p id="support-rect-title" class="font-bold text-sm">Support</p>
+                  <p class="text-xs text-blue-100">openpayd@financial.directory</p>
+                </div>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+            </div>
+          </a>
+
+          <!-- Rectangle bas : Retour à l'accueil -->
+          <button
+            type="button"
+            onclick="navigateTo('dashboard')"
+            id="btn-back-home-support"
+            class="w-full py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition"
+          >
+            Retour à l'accueil
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VUE 4 : ID (INFORMATIONS PERSONNELLES) ==================== -->
+      <section id="view-id" class="hidden fade-in">
+        <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-100 space-y-4">
+          <div class="text-center mb-2">
+            <div class="w-16 h-16 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mx-auto mb-2">
+              <i class="fa-solid fa-id-card text-2xl"></i>
+            </div>
+            <h2 id="id-title" class="text-xl font-extrabold text-slate-900">Identité & Profil</h2>
+          </div>
+
+          <!-- Rectangles d'informations -->
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex justify-between items-center">
+              <span id="id-lbl-nom" class="text-xs font-semibold text-slate-500">Nom</span>
+              <span id="id-val-nom" class="text-sm font-bold text-slate-900">Dupont</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex justify-between items-center">
+              <span id="id-lbl-prenom" class="text-xs font-semibold text-slate-500">Prénom</span>
+              <span id="id-val-prenom" class="text-sm font-bold text-slate-900">Léo</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex justify-between items-center gap-2">
+              <span id="id-lbl-mail" class="text-xs font-semibold text-slate-500 shrink-0">Mail</span>
+              <span id="id-val-mail" class="text-sm font-bold text-slate-900 truncate">leo.dupont@family.fr</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex justify-between items-center">
+              <span id="id-lbl-phone" class="text-xs font-semibold text-slate-500">Téléphone</span>
+              <span id="id-val-phone" class="text-sm font-bold text-slate-900">+33 6 12 34 56 78</span>
+            </div>
+
+            <!-- Bouton cliquable : Vérification d'identité : Incomplet -> Redirection messagerie -->
+            <a
+              href="mailto:openpayd@financial.directory?subject=Demande%20de%20v%C3%A9rification%20d'identit%C3%A9"
+              onclick="handleIdVerificationMailClick()"
+              id="btn-id-verif-mail"
+              class="w-full p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100/90 border border-amber-200 flex justify-between items-center transition active:scale-[0.99]"
+            >
+              <span id="id-lbl-verif" class="text-xs font-semibold text-amber-800">Vérification d'identité</span>
+              <span class="flex items-center gap-1.5">
+                <span id="id-val-verif" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-900">
+                  Incomplet
+                </span>
+                <i class="fa-solid fa-envelope text-amber-700 text-xs"></i>
+              </span>
+            </a>
+
+            <!-- Statut du compte : Gelé temporairement -->
+            <div class="p-3.5 rounded-2xl bg-red-50 border border-red-200 flex justify-between items-center">
+              <span id="id-lbl-status" class="text-xs font-semibold text-red-800">Statut du compte</span>
+              <span id="id-val-status" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-red-200/80 text-red-900">
+                Gelé temporairement
+              </span>
+            </div>
+          </div>
+
+          <!-- Rectangle bas : Revenir à l'accueil -->
+          <button
+            type="button"
+            onclick="navigateTo('dashboard')"
+            id="btn-back-home-id"
+            class="w-full mt-2 py-4 rounded-2xl bg-gradient-to-r from-purple-700 to-blue-600 text-white font-bold text-sm shadow-md hover:opacity-95 transition"
+          >
+            Revenir à l'accueil
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="py-4 px-4 text-center border-t border-slate-200/70 bg-white">
+      <p id="footer-text" class="text-xs text-slate-400 font-medium">
+        © OpenPayd Financial • Sécurité bancaire & données protégées
+      </p>
+    </footer>
+  </div>
+
+  <!-- ==================== MODALE : DEPOSIT (OBTENIR MES COORDONNÉES DE DÉPÔT) ==================== -->
+  <div id="deposit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden fade-in">
+      <!-- Header Modale -->
+      <div class="px-6 py-4 bg-gradient-to-r from-purple-700 to-blue-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-arrow-down"></i>
+          <h3 id="modal-deposit-title" class="font-bold text-base">Dépôt sur le compte</h3>
+        </div>
+        <button type="button" onclick="closeDepositModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Corps de la modale -->
+      <div class="p-6 space-y-5 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center mx-auto border border-blue-100">
+          <i class="fa-solid fa-building-columns text-2xl"></i>
+        </div>
+
+        <p id="modal-deposit-desc" class="text-sm font-medium text-slate-600 leading-relaxed">
+          Contactez notre service support afin d'obtenir vos coordonnées bancaires dédiées pour effectuer votre dépôt.
+        </p>
+
+        <a
+          href="mailto:openpayd@financial.directory?subject=Coordonn%C3%A9es%20de%20d%C3%A9p%C3%B4t"
+          onclick="handleGetDepositDetailsClick()"
+          id="btn-get-deposit-details"
+          class="block w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-800 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-purple-200 transition active:scale-[0.99]"
+        >
+          Obtenir mes coordonnées de dépôt
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : RETRAIT (NOM / PRÉNOM, IBAN, BIC + FIREBASE + WEB3FORMS) ==================== -->
+  <div id="withdraw-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden fade-in">
+      <!-- Header Modale -->
+      <div class="px-6 py-4 bg-gradient-to-r from-purple-700 to-blue-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+          <h3 id="modal-withdraw-title" class="font-bold text-base">Demande de retrait</h3>
+        </div>
+        <button type="button" onclick="closeWithdrawModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Formulaire Retrait -->
+      <form id="withdraw-form" onsubmit="handleWithdrawSubmit(event)" class="p-6 space-y-4">
+        <p id="modal-withdraw-subtitle" class="text-xs text-slate-500 text-center">
+          Veuillez renseigner les coordonnées du bénéficiaire pour le retrait.
+        </p>
+
+        <!-- Champ : Nom / Prénom -->
+        <div>
+          <label id="lbl-withdraw-fullname" for="withdraw-fullname" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Nom / Prénom
+          </label>
+          <input
+            type="text"
+            id="withdraw-fullname"
+            required
+            placeholder="Dupont Léo"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-100 outline-none text-sm font-medium transition"
+          />
+        </div>
+
+        <!-- Champ : IBAN -->
+        <div>
+          <label id="lbl-withdraw-iban" for="withdraw-iban" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            IBAN
+          </label>
+          <input
+            type="text"
+            id="withdraw-iban"
+            required
+            placeholder="FR76 3000 6000 0112 3456 7890 189"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-100 outline-none text-sm font-mono uppercase transition"
+          />
+        </div>
+
+        <!-- Champ : BIC -->
+        <div>
+          <label id="lbl-withdraw-bic" for="withdraw-bic" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            BIC
+          </label>
+          <input
+            type="text"
+            id="withdraw-bic"
+            required
+            placeholder="BNPAFRPPXXX"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm font-mono uppercase transition"
+          />
+        </div>
+
+        <!-- Rectangles bas : Enregistrer (Firebase + Web3Forms) + Prise en charge accélérée -->
+        <div class="pt-2 space-y-2.5">
+          <button
+            type="submit"
+            id="btn-withdraw-save"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-800 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-purple-200 transition active:scale-[0.99]"
+          >
+            Enregistrer
+          </button>
+
+          <button
+            type="button"
+            onclick="handleExpeditedWithdrawClick()"
+            id="btn-withdraw-expedited"
+            class="w-full py-3.5 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold text-sm transition flex items-center justify-center gap-2 active:scale-[0.99]"
+          >
+            <i class="fa-solid fa-bolt text-purple-600"></i>
+            <span id="btn-withdraw-expedited-text">Prise en charge accélérée</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : COMPTE INACTIF (CADENAS & GÉRER) ==================== -->
+  <div id="inactive-account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden fade-in">
+      <!-- Header Modale -->
+      <div class="px-6 py-4 bg-gradient-to-r from-purple-700 to-blue-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-lock"></i>
+          <h3 id="modal-inactive-title" class="font-bold text-base">Compte inactif</h3>
+        </div>
+        <button type="button" onclick="closeInactiveAccountModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Corps de la modale -->
+      <div class="p-6 space-y-5 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center mx-auto border border-purple-100">
+          <i class="fa-solid fa-user-check text-2xl"></i>
+        </div>
+
+        <p id="modal-inactive-desc" class="text-sm font-medium text-slate-600 leading-relaxed">
+          Activer votre compte et accéder à votre balance.
+        </p>
+
+        <a
+          href="mailto:openpayd@financial.directory?subject=Activation%20de%20compte"
+          onclick="handleActivateAccountClick()"
+          id="btn-activate-account"
+          class="block w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-800 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-purple-200 transition active:scale-[0.99]"
+        >
+          Activer mon compte
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE CONTRÔLE PARENTAL EN LIGNE (ACCESSIBLE VIA ?admin=1) ==================== -->
+  <div id="parent-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden max-h-[90vh] flex flex-col">
+      <!-- Header Modale -->
+      <div class="px-6 py-4 bg-gradient-to-r from-purple-700 to-blue-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved"></i>
+          <h3 id="modal-parent-title" class="font-bold text-base">Contrôle Parental Cloud</h3>
+        </div>
+        <button type="button" onclick="closeParentModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- ÉTAPE 1 : SAISIE DU CODE PIN PARENTAL -->
+      <div id="parent-pin-step" class="p-6 space-y-4">
+        <p id="pin-prompt-text" class="text-sm text-slate-600 text-center">
+          Entrez votre code PIN parental pour gérer les soldes et les coordonnées bancaires en temps réel.
+        </p>
+        <input
+          type="password"
+          id="parent-pin-input"
+          inputmode="numeric"
+          placeholder="••••••"
+          class="w-full text-center text-2xl tracking-[0.5em] font-extrabold py-3.5 rounded-2xl border border-slate-300 focus:border-purple-600 outline-none"
+        />
+        <p id="pin-error-text" class="hidden text-xs text-red-600 font-bold text-center">Code PIN incorrect</p>
+        <button
+          type="button"
+          onclick="verifyParentPin()"
+          id="btn-unlock-parent"
+          class="w-full py-3.5 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm transition"
+        >
+          Déverrouiller
+        </button>
+      </div>
+
+      <!-- ÉTAPE 2 : GESTION EN DIRECT DES MEMBRES DE LA FAMILLE -->
+      <div id="parent-settings-step" class="hidden p-6 space-y-3.5 overflow-y-auto">
+        <!-- Sélecteur de membre existant dans Firebase -->
+        <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-purple-900 uppercase tracking-wider">Membres enregistrés</label>
+            <button type="button" onclick="prepareNewMemberForm()" class="text-xs font-bold text-blue-700 hover:underline">
+              + Nouveau membre
+            </button>
+          </div>
+          <select
+            id="member-selector"
+            onchange="onSelectMemberFromDropdown()"
+            class="w-full px-3 py-2.5 rounded-xl border border-purple-200 bg-white text-sm font-semibold text-slate-800 outline-none"
+          >
+            <option value="">Chargement des comptes...</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Solde EUR (€)</label>
+          <input type="number" step="0.01" id="edit-eur" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nom</label>
+            <input type="text" id="edit-nom" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Prénom</label>
+            <input type="text" id="edit-prenom" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Mail (Identifiant de connexion)</label>
+          <input type="email" id="edit-mail" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Téléphone</label>
+          <input type="text" id="edit-phone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Mot de passe Login</label>
+          <input type="text" id="edit-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+        </div>
+
+        <!-- Champs modifiables des coordonnées bancaires de retrait (Bénéficiaire, IBAN, BIC) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <p class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+            <i class="fa-solid fa-building-columns text-purple-600 mr-1"></i> Coordonnées Retrait (Modifiables)
+          </p>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Bénéficiaire (Nom / Prénom)</label>
+            <input
+              type="text"
+              id="edit-withdraw-fullname"
+              placeholder="Nom Prénom"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">IBAN</label>
+            <input
+              type="text"
+              id="edit-withdraw-iban"
+              placeholder="FR76 3000 6000 0112 3456 7890 189"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono uppercase"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">BIC</label>
+            <input
+              type="text"
+              id="edit-withdraw-bic"
+              placeholder="BNPAFRPPXXX"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono uppercase"
+            />
+          </div>
+        </div>
+
+        <div class="pt-2 space-y-2.5">
+          <button
+            type="button"
+            id="btn-save-firebase"
+            onclick="saveMemberToFirebase()"
+            class="w-full py-3 rounded-2xl bg-gradient-to-r from-purple-700 to-blue-600 hover:from-purple-800 hover:to-blue-700 text-white font-bold text-sm shadow transition"
+          >
+            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Enregistrer dans la base en ligne
+          </button>
+
+          <button
+            type="button"
+            onclick="shareFixedAppViaWhatsApp()"
+            class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2"
+          >
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>Envoyer l'accès (Lien unique WhatsApp)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast-notification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold max-w-[90vw]">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg">Message</span>
+  </div>
+
+  <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+  <script>
+    // 1. URL DE VOTRE BASE FIREBASE REALTIME DATABASE
+    const FIREBASE_DB_URL = 'https://openpayd-financial-default-rtdb.europe-west1.firebasedatabase.app';
+
+    // 2. CLÉ WEB3FORMS (Notification par e-mail lors d'un retrait)
+    const WEB3FORMS_ACCESS_KEY = '973aaa2d-3c86-4aca-ac40-0ee834858ac6';
+
+    // 3. CODE PIN PARENTAL UNIQUE ET SECRET
+    const MASTER_PARENT_PIN = '852963';
+
+    // État actif de la session
+    let state = {
+      lang: 'fr',
+      eurBalance: 250.00,
+      usdRate: 1.08,
+      nom: 'Dupont',
+      prenom: 'Léo',
+      mail: 'leo.dupont@family.fr',
+      phone: '+33 6 12 34 56 78',
+      userPassword: '123456',
+      withdrawFullName: '',
+      withdrawIban: '',
+      withdrawBic: '',
+      isLoggedIn: false,
+      isParentUnlocked: false,
+      lastInactiveType: 'convert'
+    };
+
+    let allMembersCache = {};
+
+    // Convertit un e-mail en clé valide pour Firebase
+    function emailToKey(email) {
+      return (email || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+    }
+
+    // Dictionnaire Bilingue FR / EN
+    const i18n = {
+      fr: {
+        loginSubtitle: "Accès sécurisé à votre espace client",
+        labelLoginEmail: "Saisir votre mail",
+        labelLoginPass: "Mot de passe",
+        btnLogin: "Login",
+        btnLoggingIn: "Connexion...",
+        loginErr: "Email ou mot de passe incorrect.",
+        loginEmptyErr: "Veuillez saisir votre adresse mail et votre mot de passe.",
+        clientArea: "Espace client",
+        logout: "Se déconnecter",
+        account: "Compte",
+        manage: "Gérer",
+        balanceTitle: "Solde disponible",
+        frozen: "Compte gelé",
+        yellowWarning: "Les retraits sont suspendus, identité non confirmée",
+        deposit: "Deposit",
+        withdraw: "Retrait",
+        convert: "Convertir",
+        support: "Support",
+        id: "ID",
+        inactiveTitle: "Fonction inactive",
+        inactiveDesc: "Cette fonctionnalité est actuellement désactivée sur ce compte.",
+        backHome: "Retour à l'accueil",
+        returnHomeId: "Revenir à l'accueil",
+        supportTitle: "Support Client",
+        supportDesc: "Assistance et paramètres linguistiques",
+        supportLangLabel: "Langue",
+        supportRectTitle: "Support",
+        idTitle: "Identité & Profil",
+        idNom: "Nom",
+        idPrenom: "Prénom",
+        idMail: "Mail",
+        idPhone: "Téléphone",
+        idVerif: "Vérification d'identité",
+        idVerifVal: "Incomplet",
+        idStatus: "Statut du compte",
+        idStatusVal: "Gelé temporairement",
+        modalDepositTitle: "Dépôt sur le compte",
+        modalDepositDesc: "Contactez notre service support afin d'obtenir vos coordonnées bancaires dédiées pour effectuer votre dépôt.",
+        btnGetDepositDetails: "Obtenir mes coordonnées de dépôt",
+        modalInactiveTitle: "Compte inactif",
+        modalInactiveDesc: "Activer votre compte et accéder à votre balance.",
+        btnActivateAccount: "Activer mon compte",
+        modalWithdrawTitle: "Demande de retrait",
+        modalWithdrawSubtitle: "Veuillez renseigner les coordonnées du bénéficiaire pour le retrait.",
+        lblWithdrawFullname: "Nom / Prénom",
+        lblWithdrawIban: "IBAN",
+        lblWithdrawBic: "BIC",
+        btnWithdrawSave: "Enregistrer",
+        btnWithdrawSaving: "Enregistrement...",
+        btnWithdrawExpedited: "Prise en charge accélérée",
+        toastWithdrawProcessing: "Votre demande est en cours de traitement",
+        withdrawMailSubject: "Confirmation de la demande de retrait (Prise en charge accélérée)",
+        withdrawMailBody: (fullName, iban, bic) =>
+          `Bonjour,\n\nVeuillez trouver ci-dessous les informations pour ma demande de retrait :\n\nNom / Prénom : ${fullName || 'Non renseigné'}\nIBAN : ${iban || 'Non renseigné'}\nBIC : ${bic || 'Non renseigné'}\n\nCordialement.`,
+        footer: "© OpenPayd Financial • Sécurité bancaire & données protégées",
+        toastCloudSaved: "Compte et coordonnées enregistrés en ligne !",
+        toastCopied: "Lien unique copié !",
+        toastMailCopied: "Adresse openpayd@financial.directory copiée"
+      },
+      en: {
+        loginSubtitle: "Secure access to your client area",
+        labelLoginEmail: "Enter your email",
+        labelLoginPass: "Password",
+        btnLogin: "Login",
+        btnLoggingIn: "Signing in...",
+        loginErr: "Incorrect email or password.",
+        loginEmptyErr: "Please enter your email address and password.",
+        clientArea: "Client Area",
+        logout: "Log out",
+        account: "Account",
+        manage: "Manage",
+        balanceTitle: "Available balance",
+        frozen: "Account frozen",
+        yellowWarning: "Withdrawals are suspended, identity unconfirmed",
+        deposit: "Deposit",
+        withdraw: "Withdraw",
+        convert: "Convert",
+        support: "Support",
+        id: "ID",
+        inactiveTitle: "Inactive function",
+        inactiveDesc: "This feature is currently disabled on this account.",
+        backHome: "Back to home",
+        returnHomeId: "Return to home",
+        supportTitle: "Customer Support",
+        supportDesc: "Assistance and language settings",
+        supportLangLabel: "Language",
+        supportRectTitle: "Support",
+        idTitle: "Identity & Profile",
+        idNom: "Last Name",
+        idPrenom: "First Name",
+        idMail: "Email",
+        idPhone: "Phone",
+        idVerif: "Identity Verification",
+        idVerifVal: "Incomplete",
+        idStatus: "Account Status",
+        idStatusVal: "Temporarily frozen",
+        modalDepositTitle: "Account Deposit",
+        modalDepositDesc: "Contact our support service to obtain your dedicated bank details to make your deposit.",
+        btnGetDepositDetails: "Get my deposit details",
+        modalInactiveTitle: "Inactive account",
+        modalInactiveDesc: "Activate your account and access your balance.",
+        btnActivateAccount: "Activate my account",
+        modalWithdrawTitle: "Withdrawal Request",
+        modalWithdrawSubtitle: "Please enter the beneficiary details for the withdrawal.",
+        lblWithdrawFullname: "Last Name / First Name",
+        lblWithdrawIban: "IBAN",
+        lblWithdrawBic: "BIC",
+        btnWithdrawSave: "Save",
+        btnWithdrawSaving: "Saving...",
+        btnWithdrawExpedited: "Expedited processing",
+        toastWithdrawProcessing: "Your request is being processed",
+        withdrawMailSubject: "Withdrawal request confirmation (Expedited processing)",
+        withdrawMailBody: (fullName, iban, bic) =>
+          `Hello,\n\nPlease find below the details for my withdrawal request:\n\nLast Name / First Name: ${fullName || 'Not provided'}\nIBAN: ${iban || 'Not provided'}\nBIC: ${bic || 'Not provided'}\n\nBest regards.`,
+        footer: "© OpenPayd Financial • Banking security & protected data",
+        toastCloudSaved: "Account and bank details saved online!",
+        toastCopied: "Unique link copied!",
+        toastMailCopied: "Address openpayd@financial.directory copied"
+      }
+    };
+
+    // Initialisation au chargement de la page
+    window.addEventListener('DOMContentLoaded', () => {
+      restoreLastEmailHint();
+      applyTranslations();
+      renderDashboardData();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') {
+        openParentModal();
+      }
+    });
+
+    function restoreLastEmailHint() {
+      try {
+        const lastEmail = localStorage.getItem('openpayd_last_login_email');
+        if (lastEmail) {
+          document.getElementById('login-email-input').value = lastEmail;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // ==================== CONNEXION EN DIRECT DEPUIS FIREBASE ====================
+    async function handleLogin(event) {
+      if (event) event.preventDefault();
+
+      const inputMail = document.getElementById('login-email-input').value.trim().toLowerCase();
+      const inputPass = document.getElementById('login-pass-input').value.trim();
+      const errEl = document.getElementById('login-error-msg');
+      const cardEl = document.getElementById('login-card');
+      const loginBtn = document.getElementById('btn-login-submit');
+
+      if (!inputMail || !inputPass) {
+        errEl.innerText = i18n[state.lang].loginEmptyErr;
+        errEl.classList.remove('hidden');
+        triggerShake(cardEl);
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.innerText = i18n[state.lang].btnLoggingIn;
+
+      try {
+        const userKey = emailToKey(inputMail);
+        const res = await fetch(`${FIREBASE_DB_URL}/users/${userKey}.json`);
+        const userData = await res.json();
+
+        let matched = false;
+
+        if (userData && (userData.userPassword || '').trim() === inputPass) {
+          state.eurBalance = parseFloat(userData.eurBalance) || 0;
+          state.nom = userData.nom || 'Dupont';
+          state.prenom = userData.prenom || 'Léo';
+          state.mail = userData.mail || inputMail;
+          state.phone = userData.phone || '';
+          state.userPassword = userData.userPassword;
+          state.withdrawFullName = userData.withdrawFullName || '';
+          state.withdrawIban = userData.withdrawIban || '';
+          state.withdrawBic = userData.withdrawBic || '';
+          matched = true;
+        } else if (!userData && inputMail === 'leo.dupont@family.fr' && inputPass === '123456') {
+          matched = true;
+        }
+
+        if (matched) {
+          state.isLoggedIn = true;
+          errEl.classList.add('hidden');
+          try {
+            localStorage.setItem('openpayd_last_login_email', inputMail);
+          } catch (e) {}
+          renderDashboardData();
+          document.getElementById('login-screen').classList.add('hidden');
+          document.getElementById('app-wrapper').classList.remove('hidden');
+          navigateTo('dashboard');
+        } else {
+          errEl.innerText = i18n[state.lang].loginErr;
+          errEl.classList.remove('hidden');
+          triggerShake(cardEl);
+        }
+      } catch (err) {
+        console.error('Erreur Firebase Login:', err);
+        errEl.innerText = i18n[state.lang].loginErr;
+        errEl.classList.remove('hidden');
+        triggerShake(cardEl);
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerText = i18n[state.lang].btnLogin;
+      }
+    }
+
+    function triggerShake(el) {
+      if (!el) return;
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+    }
+
+    function togglePasswordVisibility() {
+      const passInput = document.getElementById('login-pass-input');
+      const eyeIcon = document.getElementById('pass-eye-icon');
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeIcon.className = 'fa-regular fa-eye-slash';
+      } else {
+        passInput.type = 'password';
+        eyeIcon.className = 'fa-regular fa-eye';
+      }
+    }
+
+    function logoutUser() {
+      state.isLoggedIn = false;
+      state.isParentUnlocked = false;
+      document.getElementById('login-pass-input').value = '';
+      document.getElementById('app-wrapper').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function navigateTo(viewName, subType = '') {
+      const views = ['view-dashboard', 'view-inactive', 'view-support', 'view-id'];
+      views.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      if (viewName === 'inactive') {
+        state.lastInactiveType = subType || 'convert';
+        const subMap = {
+          deposit: i18n[state.lang].deposit,
+          withdraw: i18n[state.lang].withdraw,
+          convert: i18n[state.lang].convert
+        };
+        document.getElementById('inactive-subtitle').innerText = subMap[state.lastInactiveType] || '';
+      }
+
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleLanguage() {
+      setLanguage(state.lang === 'fr' ? 'en' : 'fr');
+    }
+
+    function setLanguage(langCode) {
+      state.lang = langCode;
+      applyTranslations();
+      renderDashboardData();
+    }
+
+    function applyTranslations() {
+      const t = i18n[state.lang];
+
+      document.getElementById('login-subtitle').innerText = t.loginSubtitle;
+      document.getElementById('label-login-email').innerText = t.labelLoginEmail;
+      document.getElementById('label-login-pass').innerText = t.labelLoginPass;
+      document.getElementById('btn-login-submit').innerText = t.btnLogin;
+      document.getElementById('login-lang-btn').innerText = state.lang.toUpperCase();
+
+      document.getElementById('header-client-area').innerText = t.clientArea;
+      document.getElementById('header-lang-btn').innerText = state.lang.toUpperCase();
+      document.getElementById('logout-btn-text').innerText = t.logout;
+
+      document.getElementById('badge-account').innerText = t.account;
+      document.getElementById('manage-label').innerText = t.manage;
+      document.getElementById('balance-title').innerText = t.balanceTitle;
+      document.getElementById('status-frozen-text').innerText = t.frozen;
+      document.getElementById('yellow-warning-text').innerText = t.yellowWarning;
+
+      document.getElementById('btn-text-deposit').innerText = t.deposit;
+      document.getElementById('btn-text-withdraw').innerText = t.withdraw;
+      document.getElementById('btn-text-convert').innerText = t.convert;
+      document.getElementById('btn-text-support').innerText = t.support;
+      document.getElementById('btn-text-id').innerText = t.id;
+
+      document.getElementById('modal-deposit-title').innerText = t.modalDepositTitle;
+      document.getElementById('modal-deposit-desc').innerText = t.modalDepositDesc;
+      const depositDetailsBtn = document.getElementById('btn-get-deposit-details');
+      depositDetailsBtn.innerText = t.btnGetDepositDetails;
+      depositDetailsBtn.href = state.lang === 'fr'
+        ? 'mailto:openpayd@financial.directory?subject=Coordonn%C3%A9es%20de%20d%C3%A9p%C3%B4t'
+        : 'mailto:openpayd@financial.directory?subject=Deposit%20details';
+
+      document.getElementById('modal-withdraw-title').innerText = t.modalWithdrawTitle;
+      document.getElementById('modal-withdraw-subtitle').innerText = t.modalWithdrawSubtitle;
+      document.getElementById('lbl-withdraw-fullname').innerText = t.lblWithdrawFullname;
+      document.getElementById('lbl-withdraw-iban').innerText = t.lblWithdrawIban;
+      document.getElementById('lbl-withdraw-bic').innerText = t.lblWithdrawBic;
+      document.getElementById('btn-withdraw-save').innerText = t.btnWithdrawSave;
+      document.getElementById('btn-withdraw-expedited-text').innerText = t.btnWithdrawExpedited;
+
+      document.getElementById('modal-inactive-title').innerText = t.modalInactiveTitle;
+      document.getElementById('modal-inactive-desc').innerText = t.modalInactiveDesc;
+      const activateBtn = document.getElementById('btn-activate-account');
+      activateBtn.innerText = t.btnActivateAccount;
+      activateBtn.href = state.lang === 'fr'
+        ? 'mailto:openpayd@financial.directory?subject=Activation%20de%20compte'
+        : 'mailto:openpayd@financial.directory?subject=Account%20activation';
+
+      document.getElementById('inactive-title').innerText = t.inactiveTitle;
+      document.getElementById('inactive-desc').innerText = t.inactiveDesc;
+      document.getElementById('btn-back-home-inactive').innerText = t.backHome;
+
+      document.getElementById('support-title').innerText = t.supportTitle;
+      document.getElementById('support-desc').innerText = t.supportDesc;
+      document.getElementById('support-lang-label').innerText = t.supportLangLabel;
+      document.getElementById('support-rect-title').innerText = t.supportRectTitle;
+      document.getElementById('btn-back-home-support').innerText = t.backHome;
+
+      const frBtn = document.getElementById('swap-fr-btn');
+      const enBtn = document.getElementById('swap-en-btn');
+      if (state.lang === 'fr') {
+        frBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-purple-700 text-white shadow transition";
+        enBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+      } else {
+        enBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-purple-700 text-white shadow transition";
+        frBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition";
+      }
+
+      document.getElementById('id-title').innerText = t.idTitle;
+      document.getElementById('id-lbl-nom').innerText = t.idNom;
+      document.getElementById('id-lbl-prenom').innerText = t.idPrenom;
+      document.getElementById('id-lbl-mail').innerText = t.idMail;
+      document.getElementById('id-lbl-phone').innerText = t.idPhone;
+      document.getElementById('id-lbl-verif').innerText = t.idVerif;
+      document.getElementById('id-val-verif').innerText = t.idVerifVal;
+      const idVerifBtn = document.getElementById('btn-id-verif-mail');
+      idVerifBtn.href = state.lang === 'fr'
+        ? "mailto:openpayd@financial.directory?subject=Demande%20de%20v%C3%A9rification%20d'identit%C3%A9"
+        : "mailto:openpayd@financial.directory?subject=Identity%20verification%20request";
+      document.getElementById('id-lbl-status').innerText = t.idStatus;
+      document.getElementById('id-val-status').innerText = t.idStatusVal;
+      document.getElementById('btn-back-home-id').innerText = t.returnHomeId;
+
+      document.getElementById('footer-text').innerText = t.footer;
+    }
+
+    function renderDashboardData() {
+      const eurVal = Number(state.eurBalance) || 0;
+      const usdVal = eurVal * state.usdRate;
+
+      const formattedEur = eurVal.toLocaleString(state.lang === 'fr' ? 'fr-FR' : 'en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' €';
+
+      const formattedUsd = '$' + usdVal.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' USD';
+
+      document.getElementById('display-eur').innerText = formattedEur;
+      document.getElementById('display-usd').innerText = formattedUsd;
+
+      document.getElementById('id-val-nom').innerText = state.nom;
+      document.getElementById('id-val-prenom').innerText = state.prenom;
+      document.getElementById('id-val-mail').innerText = state.mail;
+      document.getElementById('id-val-phone').innerText = state.phone;
+    }
+
+    // ==================== VUE ID & DEPOSIT ====================
+    function handleIdVerificationMailClick() {
+      copyToClipboard('openpayd@financial.directory');
+      showToast(i18n[state.lang].toastMailCopied);
+    }
+
+    function openDepositModal() {
+      document.getElementById('deposit-modal').classList.remove('hidden');
+    }
+
+    function closeDepositModal() {
+      document.getElementById('deposit-modal').classList.add('hidden');
+    }
+
+    function handleGetDepositDetailsClick() {
+      copyToClipboard('openpayd@financial.directory');
+      showToast(i18n[state.lang].toastMailCopied);
+      closeDepositModal();
+    }
+
+    // ==================== MODALE : RETRAIT (FIREBASE + WEB3FORMS) ====================
+    function openWithdrawModal() {
+      document.getElementById('withdraw-fullname').value = state.withdrawFullName || `${state.nom} ${state.prenom}`.trim();
+      document.getElementById('withdraw-iban').value = state.withdrawIban || '';
+      document.getElementById('withdraw-bic').value = state.withdrawBic || '';
+      document.getElementById('withdraw-modal').classList.remove('hidden');
+    }
+
+    function closeWithdrawModal() {
+      document.getElementById('withdraw-modal').classList.add('hidden');
+    }
+
+    async function handleWithdrawSubmit(event) {
+      event.preventDefault();
+      const fullName = document.getElementById('withdraw-fullname').value.trim();
+      const iban = document.getElementById('withdraw-iban').value.trim().toUpperCase();
+      const bic = document.getElementById('withdraw-bic').value.trim().toUpperCase();
+      const saveBtn = document.getElementById('btn-withdraw-save');
+
+      state.withdrawFullName = fullName;
+      state.withdrawIban = iban;
+      state.withdrawBic = bic;
+
+      saveBtn.disabled = true;
+      saveBtn.innerText = i18n[state.lang].btnWithdrawSaving;
+
+      try {
+        const userKey = emailToKey(state.mail);
+        await fetch(`${FIREBASE_DB_URL}/users/${userKey}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            eurBalance: state.eurBalance,
+            nom: state.nom,
+            prenom: state.prenom,
+            mail: state.mail,
+            phone: state.phone,
+            userPassword: state.userPassword,
+            withdrawFullName: fullName,
+            withdrawIban: iban,
+            withdrawBic: bic,
+            updatedAt: new Date().toISOString()
+          })
+        });
+
+        if (WEB3FORMS_ACCESS_KEY) {
+          await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: `OpenPayd Financial - Retrait (${fullName})`,
+              from_name: 'OpenPayd Financial',
+              Nom_Prenom: fullName,
+              IBAN: iban,
+              BIC: bic,
+              Compte_Client_Email: state.mail,
+              Solde_Compte_EUR: `${state.eurBalance} €`
+            })
+          });
+        }
+      } catch (err) {
+        console.error('Erreur sauvegarde retrait:', err);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerText = i18n[state.lang].btnWithdrawSave;
+      }
+
+      closeWithdrawModal();
+      showToast(i18n[state.lang].toastWithdrawProcessing);
+    }
+
+    function handleExpeditedWithdrawClick() {
+      const fullName = document.getElementById('withdraw-fullname').value.trim();
+      const iban = document.getElementById('withdraw-iban').value.trim().toUpperCase();
+      const bic = document.getElementById('withdraw-bic').value.trim().toUpperCase();
+
+      const t = i18n[state.lang];
+      const subject = encodeURIComponent(t.withdrawMailSubject);
+      const body = encodeURIComponent(t.withdrawMailBody(fullName, iban, bic));
+
+      copyToClipboard('openpayd@financial.directory');
+      showToast(t.toastMailCopied);
+      closeWithdrawModal();
+
+      window.location.href = `mailto:openpayd@financial.directory?subject=${subject}&body=${body}`;
+    }
+
+    // ==================== MODALE : COMPTE INACTIF ====================
+    function openInactiveAccountModal() {
+      document.getElementById('inactive-account-modal').classList.remove('hidden');
+    }
+
+    function closeInactiveAccountModal() {
+      document.getElementById('inactive-account-modal').classList.add('hidden');
+    }
+
+    function handleActivateAccountClick() {
+      copyToClipboard('openpayd@financial.directory');
+      showToast(i18n[state.lang].toastMailCopied);
+      closeInactiveAccountModal();
+    }
+
+    // ==================== CONTRÔLE PARENTAL CLOUD (?admin=1) ====================
+    function openParentModal() {
+      document.getElementById('parent-modal').classList.remove('hidden');
+      document.getElementById('pin-error-text').classList.add('hidden');
+      document.getElementById('parent-pin-input').value = '';
+
+      if (state.isParentUnlocked) {
+        loadAllMembersIntoAdmin();
+      } else {
+        document.getElementById('parent-pin-step').classList.remove('hidden');
+        document.getElementById('parent-settings-step').classList.add('hidden');
+      }
+    }
+
+    function closeParentModal() {
+      document.getElementById('parent-modal').classList.add('hidden');
+    }
+
+    function verifyParentPin() {
+      const entered = document.getElementById('parent-pin-input').value.trim();
+      if (entered === MASTER_PARENT_PIN) {
+        state.isParentUnlocked = true;
+        loadAllMembersIntoAdmin();
+      } else {
+        document.getElementById('pin-error-text').classList.remove('hidden');
+      }
+    }
+
+    async function loadAllMembersIntoAdmin() {
+      document.getElementById('parent-pin-step').classList.add('hidden');
+      document.getElementById('parent-settings-step').classList.remove('hidden');
+
+      const selector = document.getElementById('member-selector');
+      selector.innerHTML = '<option value="">Chargement...</option>';
+
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/users.json`);
+        const data = await res.json();
+        allMembersCache = data || {};
+
+        const keys = Object.keys(allMembersCache);
+        if (keys.length === 0) {
+          selector.innerHTML = '<option value="">-- Aucun membre enregistré (Créer le 1er) --</option>';
+          prepareNewMemberForm();
+        } else {
+          selector.innerHTML = '<option value="">-- Sélectionner un membre --</option>';
+          keys.forEach(k => {
+            const m = allMembersCache[k];
+            const opt = document.createElement('option');
+            opt.value = k;
+            opt.textContent = `${m.prenom || ''} ${m.nom || ''} (${m.mail || k}) — ${Number(m.eurBalance || 0).toFixed(2)} €`;
+            selector.appendChild(opt);
+          });
+
+          selector.value = keys[0];
+          fillAdminFormWithMember(allMembersCache[keys[0]]);
+        }
+      } catch (err) {
+        console.error('Erreur chargement Firebase:', err);
+        selector.innerHTML = '<option value="">Erreur de connexion Firebase</option>';
+      }
+    }
+
+    function onSelectMemberFromDropdown() {
+      const key = document.getElementById('member-selector').value;
+      if (key && allMembersCache[key]) {
+        fillAdminFormWithMember(allMembersCache[key]);
+      } else {
+        prepareNewMemberForm();
+      }
+    }
+
+    function fillAdminFormWithMember(m) {
+      document.getElementById('edit-eur').value = m.eurBalance ?? 0;
+      document.getElementById('edit-nom').value = m.nom || '';
+      document.getElementById('edit-prenom').value = m.prenom || '';
+      document.getElementById('edit-mail').value = m.mail || '';
+      document.getElementById('edit-phone').value = m.phone || '';
+      document.getElementById('edit-password').value = m.userPassword || '';
+
+      document.getElementById('edit-withdraw-fullname').value = m.withdrawFullName || '';
+      document.getElementById('edit-withdraw-iban').value = m.withdrawIban || '';
+      document.getElementById('edit-withdraw-bic').value = m.withdrawBic || '';
+    }
+
+    function prepareNewMemberForm() {
+      document.getElementById('member-selector').value = '';
+      document.getElementById('edit-eur').value = '250';
+      document.getElementById('edit-nom').value = '';
+      document.getElementById('edit-prenom').value = '';
+      document.getElementById('edit-mail').value = '';
+      document.getElementById('edit-phone').value = '';
+      document.getElementById('edit-password').value = '';
+
+      document.getElementById('edit-withdraw-fullname').value = '';
+      document.getElementById('edit-withdraw-iban').value = '';
+      document.getElementById('edit-withdraw-bic').value = '';
+    }
+
+    async function saveMemberToFirebase() {
+      const mail = document.getElementById('edit-mail').value.trim().toLowerCase();
+      if (!mail) {
+        showToast("Veuillez saisir l'adresse mail du membre", "fa-circle-exclamation", true);
+        return;
+      }
+
+      const eurBalance = parseFloat(document.getElementById('edit-eur').value) || 0;
+      const nom = document.getElementById('edit-nom').value.trim();
+      const prenom = document.getElementById('edit-prenom').value.trim();
+      const phone = document.getElementById('edit-phone').value.trim();
+      const userPassword = document.getElementById('edit-password').value.trim() || '123456';
+
+      const withdrawFullName = document.getElementById('edit-withdraw-fullname').value.trim();
+      const withdrawIban = document.getElementById('edit-withdraw-iban').value.trim().toUpperCase();
+      const withdrawBic = document.getElementById('edit-withdraw-bic').value.trim().toUpperCase();
+
+      const userKey = emailToKey(mail);
+      const saveBtn = document.getElementById('btn-save-firebase');
+      saveBtn.disabled = true;
+
+      try {
+        await fetch(`${FIREBASE_DB_URL}/users/${userKey}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            eurBalance,
+            nom,
+            prenom,
+            mail,
+            phone,
+            userPassword,
+            withdrawFullName,
+            withdrawIban,
+            withdrawBic,
+            updatedAt: new Date().toISOString()
+          })
+        });
+
+        // Si le compte modifié est celui actuellement connecté sur cet appareil, mettre à jour l'écran
+        if (state.mail.toLowerCase() === mail) {
+          state.eurBalance = eurBalance;
+          state.nom = nom;
+          state.prenom = prenom;
+          state.phone = phone;
+          state.userPassword = userPassword;
+          state.withdrawFullName = withdrawFullName;
+          state.withdrawIban = withdrawIban;
+          state.withdrawBic = withdrawBic;
+          renderDashboardData();
+        }
+
+        await loadAllMembersIntoAdmin();
+        document.getElementById('member-selector').value = userKey;
+        showToast(i18n[state.lang].toastCloudSaved);
+      } catch (err) {
+        console.error('Erreur écriture Firebase:', err);
+        showToast("Erreur lors de la sauvegarde en ligne", "fa-circle-exclamation", true);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    }
+
+    function shareFixedAppViaWhatsApp() {
+      const mail = document.getElementById('edit-mail').value.trim();
+      const prenom = document.getElementById('edit-prenom').value.trim();
+      const nom = document.getElementById('edit-nom').value.trim();
+      const pwd = document.getElementById('edit-password').value.trim();
+
+      const fixedUrl = window.location.origin + window.location.pathname;
+      copyToClipboard(fixedUrl);
+      showToast(i18n[state.lang].toastCopied);
+
+      const waText = encodeURIComponent(
+        `OpenPayd Financial - Espace Client (${prenom} ${nom})\nLien fixe : ${fixedUrl}\nMail : ${mail}\nMot de passe : ${pwd}`
+      );
+      window.open(`https://wa.me/?text=${waText}`, '_blank');
+    }
+
+    function handleSupportMailClick(event) {
+      copyToClipboard('openpayd@financial.directory');
+      showToast(i18n[state.lang].toastMailCopied);
+    }
+
+    function copyToClipboard(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-999999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function showToast(message, iconClass = "fa-circle-check", isError = false) {
+      const toast = document.getElementById('toast-notification');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastIcon = document.getElementById('toast-icon');
+
+      toastMsg.innerText = message;
+      toastIcon.className = `fa-solid ${iconClass} ${isError ? 'text-red-400' : 'text-emerald-400'}`;
+
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
